@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#344e41">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="子女運勢斷卦">
+<meta name="author" content="丸島記事">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>子女運勢斷卦</title>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --card: #ffffff;
+    --primary: #344e41;
+    --primary-light: #eef2ef;
+    --accent: #a34338;
+    --accent-light: #f9ecea;
+    --warn: #b86b19;
+    --warn-light: #fdf4e7;
+    --text: #222222;
+    --muted: #666666;
+    --border: #dfdbd0;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); line-height: 1.5; max-width: 640px; margin-left: auto; margin-right: auto; }
+  h1 { font-size: 1.25rem; text-align: center; color: var(--primary); margin: 4px 0 12px; letter-spacing: 0.5px; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+  .step-block { margin-bottom: 14px; }
+  .step-block:last-of-type { margin-bottom: 10px; }
+  .step-label { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .row:last-child { margin-bottom: 0; }
+  .col { flex: 1; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #faf9f6; color: var(--text); }
+  .horizon-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .horizon-pill { flex: 1; min-width: 62px; text-align: center; padding: 9px 6px; border: 1px solid var(--border); border-radius: 8px; background: #faf9f6; color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; user-select: none; transition: all 0.15s ease; }
+  .horizon-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: 0 2px 4px rgba(52,78,65,0.2); }
+  .btn-group { display: flex; gap: 8px; margin-top: 12px; }
+  button.btn-primary { flex: 2; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+  button.btn-secondary { flex: 1; padding: 12px; background: #e9e5dc; color: var(--text); border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+  button:active { opacity: 0.85; }
+  .meta { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+  .score-box { display: flex; gap: 10px; margin-bottom: 12px; }
+  .score-item { flex: 1; background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .score-title { font-size: 0.78rem; color: var(--muted); }
+  .score-val { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin: 2px 0; }
+  .score-lvl { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; }
+  .tag.rel { background: var(--accent-light); color: var(--accent); }
+  .chart-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .chart-title { font-size: 0.88rem; font-weight: bold; color: var(--primary); }
+  .chart-sub { font-size: 0.75rem; color: var(--muted); }
+  .chart-legend { display: flex; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  canvas#trendCanvas { width: 100%; height: 195px; display: block; background: #fcfbf8; border: 1px solid var(--border); border-radius: 8px; }
+  .event-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .event-item { font-size: 0.78rem; padding: 6px 10px; border-radius: 8px; background: var(--warn-light); color: var(--warn); border: 1px solid #f0d7b2; }
+  .event-item.alert { background: var(--accent-light); color: var(--accent); border-color: #ebc5c0; }
+  .hex-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+  .hex-table th, .hex-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+  .hex-table th { color: var(--muted); font-weight: 600; background: #faf9f6; }
+  .mark-yong { color: var(--accent); font-weight: bold; }
+  .mark-ying { color: var(--primary); font-weight: bold; }
+  .tip { font-size: 0.76rem; color: var(--muted); margin-top: 8px; text-align: center; }
+  .disclaimer { font-size: 0.75rem; color: #666; background: #ece8df; padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+  .creator-footer { text-align: center; font-size: 0.78rem; color: #666; margin: 16px 0 8px; }
+  .creator-footer a { color: var(--primary); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--primary); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>子女運勢斷卦</h1>
+
+<div class="card">
+  <div class="step-block">
+    <span class="step-label">步驟 1｜先選起卦日期</span>
+    <div class="row">
+      <div class="col">
+        <label>起卦日期 (自動換算節氣月建與日柱)</label>
+        <input type="date" id="castDate">
+      </div>
+    </div>
+  </div>
+
+  <div class="step-block">
+    <span class="step-label">步驟 2｜再選觀察區間 (未來 7 / 30 / 60 / 90 天)</span>
+    <div class="horizon-pills" id="horizonSelector">
+      <div class="horizon-pill active" data-days="0" onclick="selectHorizon(0, this)">即時當下</div>
+      <div class="horizon-pill" data-days="7" onclick="selectHorizon(7, this)">未來 7 天</div>
+      <div class="horizon-pill" data-days="30" onclick="selectHorizon(30, this)">未來 30 天</div>
+      <div class="horizon-pill" data-days="60" onclick="selectHorizon(60, this)">未來 60 天</div>
+      <div class="horizon-pill" data-days="90" onclick="selectHorizon(90, this)">未來 90 天</div>
+    </div>
+  </div>
+
+  <div class="step-block">
+    <span class="step-label">步驟 3｜最後輸入卜卦數字</span>
+    <div class="row">
+      <div class="col">
+        <label>第一組數字 (下卦)</label>
+        <input type="number" id="g1" placeholder="如: 123" inputmode="numeric">
+      </div>
+      <div class="col">
+        <label>第二組數字 (上卦)</label>
+        <input type="number" id="g2" placeholder="如: 456" inputmode="numeric">
+      </div>
+      <div class="col">
+        <label>第三組數字 (動爻)</label>
+        <input type="number" id="g3" placeholder="如: 789" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-primary" onclick="runCast()">起卦排盤與斷卦</button>
+    <button class="btn-secondary" onclick="randomCast()">隨機起數</button>
+  </div>
+  <div class="tip">提示：在手機瀏覽器選單點選「加到主畫面」或「安裝應用程式」，即可全螢幕離線使用。</div>
+</div>
+
+<div id="resultArea" class="hidden">
+  <div class="card">
+    <div class="meta">
+      <span id="hexTitle">本卦：—</span>
+      <span id="ganzhiInfo">月建：— | 日柱：—</span>
+    </div>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-title">軸一：子女運勢 (總分 E)</div>
+        <div class="score-val" id="scoreE">—</div>
+        <div class="score-lvl" id="levelE">—</div>
+      </div>
+      <div class="score-item">
+        <div class="score-title">軸二：外在環境 (總分 W)</div>
+        <div class="score-val" id="scoreW">—</div>
+        <div class="score-lvl" id="levelW">—</div>
+      </div>
+    </div>
+    <div style="font-size:0.82rem; color:var(--muted);">親子關係與卦象重點標籤：</div>
+    <div class="tags" id="tagList"></div>
+  </div>
+
+  <div class="card" id="trendCard">
+    <div class="chart-header">
+      <span class="chart-title" id="chartTitle">區間趨勢曲線</span>
+      <span class="chart-sub" id="chartModeDesc">僅供觀察區間上下起伏，總分以主盤為準</span>
+    </div>
+    <div class="chart-legend">
+      <span><i class="legend-dot" style="background:#344e41;"></i>子女運勢趨勢</span>
+      <span><i class="legend-dot" style="background:#8fa399;"></i>外在環境趨勢</span>
+      <span><i class="legend-dot" style="background:#a34338;"></i>沖剋/刑衝用神節點</span>
+    </div>
+    <canvas id="trendCanvas" width="600" height="195"></canvas>
+    <div class="event-list" id="trendEvents"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.88rem; font-weight:bold; color:var(--primary); margin-bottom:4px;">六爻排盤明細</div>
+    <table class="hex-table">
+      <thead>
+        <tr>
+          <th>爻位</th><th>世應</th><th>六親</th><th>地支五行</th><th>動變</th><th>標記</th>
+        </tr>
+      </thead>
+      <tbody id="hexBody"></tbody>
+    </table>
+  </div>
+
+  <div class="disclaimer">
+    <strong>提醒與免責聲明：</strong>本程式依據傳統六爻納甲與節氣曆法演算法自動運算，僅供日常參考與自我覺察。子女健康、就學與重要決策，請務必諮詢專業醫師、教育人員或相關專家意見。
+  </div>
+</div>
+
+<div class="creator-footer">
+  製作者：<a href="https://wandown.blogspot.com" target="_blank" rel="noopener noreferrer">丸島記事</a>（https://wandown.blogspot.com）
+</div>
+
+<script>
+// ================= 1. 節氣與干支曆法 =================
+const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const BR = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const TERM_C_21 = [5.4055, 3.87, 5.63, 4.81, 5.52, 5.678, 7.108, 7.5, 7.646, 8.318, 7.438, 7.18];
+const TERM_BRANCH = ["丑","寅","卯","辰","巳","午","未","申","酉","戌","亥","子"];
+
+function getSolarTermDay(year, monthIdx) {
+  const y = year % 100;
+  const c = TERM_C_21[monthIdx];
+  let day = Math.floor(y * 0.2422 + c) - Math.floor((y - 1) / 4);
+  if (year === 2026 && monthIdx === 1) day = 4;
+  return day;
+}
+
+function getMonthBranch(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = dateObj.getMonth();
+  const d = dateObj.getDate();
+  const termDay = getSolarTermDay(y, m);
+  return d >= termDay ? TERM_BRANCH[m] : TERM_BRANCH[(m + 11) % 12];
+}
+
+function getDayPillarIdx(dateObj) {
+  const utc1 = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const utc2 = Date.UTC(2000, 0, 1);
+  const diffDays = Math.floor((utc1 - utc2) / 86400000);
+  return ((54 + diffDays) % 60 + 60) % 60;
+}
+
+function dayPillarStr(idx) {
+  return STEMS[idx % 10] + BR[idx % 12];
+}
+
+// ================= 2. 斷卦核心引擎 =================
+const EL = {"子":"水","丑":"土","寅":"木","卯":"木","辰":"土","巳":"火","午":"火","未":"土","申":"金","酉":"金","戌":"土","亥":"水"};
+const SHENG = {"木":"火","火":"土","土":"金","金":"水","水":"木"};
+const KE = {"木":"土","土":"水","水":"火","火":"金","金":"木"};
+const LIUHE = new Set(["子丑","丑子","寅亥","亥寅","卯戌","戌卯","辰酉","酉辰","巳申","申巳","午未","未午"]);
+const CS = {"木":"亥","火":"寅","金":"巳","水":"申","土":"申"};
+const MU = {"木":"未","火":"戌","金":"丑","水":"辰","土":"辰"};
+const JUE = {"木":"申","火":"亥","金":"寅","水":"巳","土":"巳"};
+const JIN = {"亥":"子","寅":"卯","巳":"午","申":"酉","丑":"辰","辰":"未","未":"戌","戌":"丑"};
+const TUI = Object.fromEntries(Object.entries(JIN).map(([k,v]) => [v,k]));
+
+const TRI = {"乾":[1,1,1],"兌":[1,1,0],"離":[1,0,1],"震":[1,0,0],"巽":[0,1,1],"坎":[0,1,0],"艮":[0,0,1],"坤":[0,0,0]};
+const TRI_BY_BITS = Object.fromEntries(Object.entries(TRI).map(([k,v]) => [v.join(","), k]));
+const NUM2TRI = {1:"乾",2:"兌",3:"離",4:"震",5:"巽",6:"坎",7:"艮",0:"坤"};
+const NAJIA_IN = {"乾":["子","寅","辰"],"坤":["未","巳","卯"],"震":["子","寅","辰"],"巽":["丑","亥","酉"],"坎":["寅","辰","午"],"離":["卯","丑","亥"],"艮":["辰","午","申"],"兌":["巳","卯","丑"]};
+const NAJIA_OUT = {"乾":["午","申","戌"],"坤":["丑","亥","酉"],"震":["午","申","戌"],"巽":["未","巳","卯"],"坎":["申","戌","子"],"離":["酉","未","巳"],"艮":["戌","子","寅"],"兌":["亥","酉","未"]};
+const PALACE_EL = {"乾":"金","兌":"金","坤":"土","艮":"土","震":"木","巽":"木","坎":"水","離":"火"};
+
+const NAMES = {
+  "乾":{"乾":"乾為天","兌":"天澤履","離":"天火同人","震":"天雷無妄","巽":"天風姤","坎":"天水訟","艮":"天山遯","坤":"天地否"},
+  "兌":{"乾":"澤天夬","兌":"兌為澤","離":"澤火革","震":"澤雷隨","巽":"澤風大過","坎":"澤水困","艮":"澤山咸","坤":"澤地萃"},
+  "離":{"乾":"火天大有","兌":"火澤睽","離":"離為火","震":"火雷噬嗑","巽":"火風鼎","坎":"火水未濟","艮":"火山旅","坤":"火地晉"},
+  "震":{"乾":"雷天大壯","兌":"雷澤歸妹","離":"雷火豐","震":"震為雷","巽":"雷風恆","坎":"雷水解","艮":"雷山小過","坤":"雷地豫"},
+  "巽":{"乾":"風天小畜","兌":"風澤中孚","離":"風火家人","震":"風雷益","巽":"巽為風","坎":"風水渙","艮":"風山漸","坤":"風地觀"},
+  "坎":{"乾":"水天需","兌":"水澤節","離":"水火既濟","震":"水雷屯","巽":"水風井","坎":"坎為水","艮":"水山蹇","坤":"水地比"},
+  "艮":{"乾":"山天大畜","兌":"山澤損","離":"山火賁","震":"山雷頤","巽":"山風蠱","坎":"山水蒙","艮":"艮為山","坤":"山地剝"},
+  "坤":{"乾":"地天泰","兌":"地澤臨","離":"地火明夷","震":"地雷復","巽":"地風升","坎":"地水師","艮":"地山謙","坤":"坤為地"}
+};
+
+const chong = (a, b) => ((BR.indexOf(a) - BR.indexOf(b)) % 12 + 12) % 12 === 6;
+const he = (a, b) => LIUHE.has(a + b);
+function rel(t, x) {
+  const et = EL[t], ex = EL[x];
+  if (et === ex) return "扶";
+  if (SHENG[ex] === et) return "生";
+  if (SHENG[et] === ex) return "洩";
+  if (KE[et] === ex) return "耗";
+  return "克";
+}
+function liuqin(pe, el) {
+  if (el === pe) return "兄弟";
+  if (SHENG[pe] === el) return "子孫";
+  if (KE[pe] === el) return "財";
+  if (KE[el] === pe) return "官鬼";
+  return "父母";
+}
+
+const HEX = {};
+(function buildHex() {
+  const kinds = ["八純","一世","二世","三世","四世","五世","游魂","歸魂"];
+  for (const [pname, tri] of Object.entries(TRI)) {
+    const pure = [...tri, ...tri];
+    const seq = [];
+    let cur = [...pure];
+    seq.push([cur.join(","), 6]);
+    for (let i = 1; i <= 5; i++) {
+      cur[i - 1] ^= 1;
+      seq.push([cur.join(","), i]);
+    }
+    let yh = [...cur];
+    yh[3] ^= 1;
+    seq.push([yh.join(","), 4]);
+    let gh = [...yh];
+    for (let k = 0; k < 3; k++) gh[k] ^= 1;
+    seq.push([gh.join(","), 3]);
+    seq.forEach(([bkey, shi], idx) => {
+      HEX[bkey] = { palace: pname, shi, kind: kinds[idx] };
+    });
+  }
+})();
+
+function hexLines(bits, pe = null) {
+  const lower = TRI_BY_BITS[bits.slice(0, 3).join(",")];
+  const upper = TRI_BY_BITS[bits.slice(3, 6).join(",")];
+  if (!pe) pe = PALACE_EL[HEX[bits.join(",")].palace];
+  const out = [];
+  for (let pos = 1; pos <= 6; pos++) {
+    const b = (pos <= 3 ? NAJIA_IN[lower] : NAJIA_OUT[upper])[(pos - 1) % 3];
+    out.push({ pos, branch: b, el: EL[b], lq: liuqin(pe, EL[b]), yang: Boolean(bits[pos - 1]) });
+  }
+  return out;
+}
+
+function hexName(bits) {
+  const lower = TRI_BY_BITS[bits.slice(0, 3).join(",")];
+  const upper = TRI_BY_BITS[bits.slice(3, 6).join(",")];
+  return NAMES[upper][lower];
+}
+
+const PARAMS = {
+  wang: 6.5, shuai: 5.0,
+  F1: 1.5, F2: 4.5, F3: 3.5, F4: 2.0, F5: 1.0, W3: 1.0,
+  R1: 7.5, R2: 5.0, R3: 1.0, R4_wang: 7.0, R4_shuai_rescue: 5.0, R4_shuai: 3.0,
+  R5: 7.0, R6: 4.0, R7: 2.0,
+  R9_wang: 7.0, R9_shuai_rescue: 4.5, R9_shuai: 1.0,
+  M1_fold: 0.25, M2_cap: 3.5, M3_cap: 2.0, M5_add: 1.0, M6_add: -1.0, M8_add: 0.5,
+  branch_diff_penalty: -0.5,
+  K1: 1.5, K2: 1.5, K_sum_max: 3.0, K_cap: 6.5, K5: 1.0, K6: 1.0,
+  wC: 0.75, wM: 0.5, alpha: 0.7, press_cap: 8.0, g_cap: 1.2, g_second: 0.2,
+  an_coef: 1.0, zisun_coef: 1.1,
+  P5_mul: 0.65, P5_floor: 0.375, P6_mul: 0.7, P6_floor: 0.375,
+  P7: 0.1, P8: 0.25, P9: 0.4, P10: 0.4, P11: 0.6, P12_mul: 1.2,
+  P_mu_mul: 0.75, P_jue_mul: 0.6,
+  sec_tag: 0.5, sec_tag_max: 2,
+  fushen_sheng: 1.0, fushen_ke: -1.5, fushen_cap: 6.5,
+  clamp_lo: 1.0, clamp_hi: 10.0,
+  dong_lenient: true, dong_floor_enable: true,
+  dong_floor_0: 7.0, dong_floor_1: 6.0, dong_floor_2: 5.0,
+  dong_floor_apply_E: true,
+  dong_floor_cai_tags: ["回頭生", "進神"],
+  dong_floor_shi_enable: true
+};
+
+const CHILD_THEME = {
+  name: "child", yong: "子孫", yuan: "兄弟", ji: "父母", chou: "官鬼", zhiji: "財",
+  axis2: "應爻", ji_tag: "父母動克子", xie_tag: "子孫洩", multi_tag: "子孫多現",
+  kong_tag: "子孫空待出空", axis2_break_tag: "應破",
+  floor_tags: ["動子孫回頭生保底", "動子孫進神保底", "動應回頭生保底"]
+};
+
+const MX = {
+  "扶": {"扶":10,"生":9.5,"洩":7,"耗":8,"克":6,"無":8},
+  "生": {"扶":10,"生":9.5,"洩":6.5,"耗":7,"克":5.5,"無":7},
+  "洩": {"扶":7,"生":6,"洩":2,"耗":3,"克":1,"無":4},
+  "耗": {"扶":7,"生":6,"洩":3,"耗":2,"克":1,"無":4},
+  "克": {"扶":6,"生":5.5,"洩":2,"耗":2,"克":1,"無":3},
+  "無": {"扶":7,"生":6.5,"洩":4,"耗":3.5,"克":1,"無":5}
+};
+const CTAB = {"C-1":[9.5,true],"C-2":[1,true],"C-3":[7,true],"C-4":[3.5,true],"C-5":[2.5,true],"C-6":[2,false],"C-7":[9,true],"C-8":[2,true],"C-9":[3.5,false],"C-10":[4,false],"C-11":[7.5,false],"C-12":[2,false]};
+const G_MOD = {"高,高":["G-1",0.5],"高,中":["G-2",0],"高,低":["G-3",-1.5],"中,高":["G-4",0.5],"中,中":["G-5",0],"中,低":["G-6",-1],"低,高":["G-7",0],"低,中":["G-8",0],"低,低":["G-9",-1]};
+const LEVELS = [[8.5,"極旺"],[7,"旺"],[5.5,"中偏旺"],[4.5,"中平"],[3,"偏衰"],[1.5,"衰"],[-99,"極衰"]];
+
+const levelOf = e => LEVELS.find(([th]) => e >= th)[1];
+const tier = s => s >= PARAMS.wang ? "旺" : (s >= PARAMS.shuai ? "中平" : "衰");
+const tier3 = s => s >= 7 ? "高" : (s >= 4.5 ? "中" : "低");
+const clamp = x => Math.max(PARAMS.clamp_lo, Math.min(PARAMS.clamp_hi, x));
+const rescale = (S, g) => S + (10 - S) * PARAMS.alpha * g;
+const gen = (srcB, tgtB) => SHENG[EL[srcB]] === EL[tgtB];
+const pTier = sMx => sMx >= 7 ? 1.0 : (sMx >= 5 ? 0.8 : (sMx >= 3 ? 0.5 : 0.25));
+
+function dayPillarInfo(idx) {
+  const db = BR[idx % 12];
+  const k = Math.floor(idx / 10);
+  const s = ((12 - 2 * k) % 12 + 12) % 12;
+  const kong = new Set([BR[(s + 10) % 12], BR[(s + 11) % 12]]);
+  return [db, kong];
+}
+
+function matrix(ctx, b, lenient = false) {
+  const rm = rel(b, ctx.month);
+  const rd = rel(b, ctx.day);
+  const lenOn = lenient && PARAMS.dong_lenient;
+  const rmL = (lenOn && (rm === "洩" || rm === "耗")) ? "無" : rm;
+  const special = chong(ctx.day, b) || he(ctx.day, b);
+  const rdEff = (special || (lenOn && (rd === "洩" || rd === "耗"))) ? "無" : rd;
+  let s = MX[rmL][rdEff];
+  if (rm === "扶" && b !== ctx.month) s += PARAMS.branch_diff_penalty;
+  if (rdEff === "扶" && b !== ctx.day) s += PARAMS.branch_diff_penalty;
+  return [s, rm, rd, rdEff];
+}
+
+function step2(ctx, b, role, gOk = false, isDong = false) {
+  const tags = new Set(), pressed = new Set();
+  const [sMx, rm, rd, rdEff] = matrix(ctx, b, isDong);
+  let S = sMx;
+  const tMx = tier(sMx);
+  const yuePo = chong(ctx.month, b);
+  const inKong = ctx.kong.has(b);
+  const k1Cond = (rd === "生" || rd === "扶") && !chong(ctx.day, b);
+  const k2Cond = inKong && !yuePo && (rm === "生" || rm === "扶");
+  const rescued = k1Cond || k2Cond || gOk;
+  let replaced = false, kongKind = null;
+  const P = PARAMS;
+
+  if (yuePo && inKong) {
+    S = P.F5; pressed.add("月破"); pressed.add("旬空"); replaced = true;
+  } else if (yuePo) {
+    S = (role === "世" && rd === "克") ? P.W3 : P.F1;
+    pressed.add("月破"); replaced = true;
+  } else if (inKong) {
+    if ((rm === "扶" || rm === "生") && sMx >= P.wang) { kongKind = "旺空"; S = P.F2; }
+    else if ((rm === "洩" || rm === "耗" || rm === "克") && sMx < P.shuai) { kongKind = "衰空"; S = P.F4; }
+    else { kongKind = "中平空"; S = P.F3; }
+    pressed.add("旬空"); replaced = true;
+    if (chong(ctx.day, b)) {
+      S = kongKind === "旺空" ? P.R9_wang : (rescued ? P.R9_shuai_rescue : P.R9_shuai);
+      replaced = false;
+    }
+  } else {
+    if (chong(ctx.day, b)) {
+      if (isDong) {
+        S = sMx >= P.wang ? P.R4_wang : (rescued ? P.R4_shuai_rescue : P.R4_shuai);
+      } else {
+        if (tMx === "旺") { S = P.R1; tags.add("暗動"); }
+        else if (tMx === "中平") { S = P.R2; }
+        else { S = P.R3; replaced = true; tags.add("日破"); }
+      }
+    } else if (he(ctx.day, b)) {
+      S = tMx === "旺" ? P.R5 : (tMx === "中平" ? P.R6 : P.R7);
+    }
+  }
+
+  const el = EL[b], mu = MU[el], jue = JUE[el], cs = CS[el];
+  const grave = [];
+  if (ctx.day === mu) grave.push("日");
+  if (ctx.month === mu) grave.push("月");
+  if (grave.length) {
+    const others = [];
+    if (grave.includes("日")) others.push(ctx.month);
+    if (grave.includes("月")) others.push(ctx.day);
+    if (ctx.dong_b) others.push(ctx.dong_b);
+    const muOpened = others.some(o => chong(mu, o));
+    if (muOpened) S += P.M5_add;
+    else if (tMx === "旺") { S = S * (1 - P.M1_fold); tags.add("入墓待沖"); }
+    else if (tMx === "中平") { S = Math.min(S, P.M2_cap); pressed.add("入墓"); tags.add("入墓待沖"); }
+    else { S = Math.min(S, P.M3_cap); pressed.add("入墓"); tags.add("入墓待沖"); }
+  }
+
+  const jueAxes = [];
+  if (ctx.day === jue) jueAxes.push(rdEff);
+  if (ctx.month === jue) jueAxes.push(rm);
+  if (jueAxes.length && jueAxes.every(a => a !== "生" && a !== "扶")) S += P.M6_add;
+  if ((ctx.day === cs || ctx.month === cs) && sMx < 7) S += P.M8_add;
+
+  if (replaced) {
+    let ks = 0;
+    if (k1Cond) ks += P.K1;
+    if (k2Cond) ks += P.K2;
+    ks = Math.min(ks, P.K_sum_max);
+    if (ks > 0) S = Math.min(S + ks, P.K_cap);
+  }
+  return { S, s_mx: sMx, rm, rd, rd_eff: rdEff, tags, pressed, yue_po: yuePo, in_kong: inKong };
+}
+
+function bianTags(ctx, line) {
+  const b = line.branch, c = line.bian, t = new Set();
+  const eb = EL[b], ec = EL[c];
+  if (b === c) t.add("伏吟");
+  if (JIN[b] === c) t.add("進神");
+  if (TUI[b] === c) t.add("退神");
+  if (SHENG[ec] === eb) t.add("回頭生");
+  if (KE[ec] === eb) t.add("回頭克");
+  if (he(b, c)) t.add("回頭合");
+  if (chong(b, c)) t.add("回頭沖");
+  if (c === JUE[eb]) t.add("化絕");
+  if (c === MU[eb]) t.add("化墓");
+  if (c === CS[eb]) t.add("化長生");
+  if (ctx.kong.has(c)) t.add("化空");
+  if (chong(ctx.month, c)) t.add("化破");
+  return t;
+}
+
+function computeQ(ctx, c) {
+  const st = step2(ctx, c, "用");
+  if (ctx.kong.has(c)) return 0.0;
+  let q = st.S >= 7 ? 1.0 : (st.S >= 5 ? 0.8 : (st.S >= 3 ? 0.5 : 0.25));
+  if (st.yue_po) q = Math.min(q, 0.25);
+  return q;
+}
+
+function powerDong(ctx, line) {
+  const P = PARAMS, b = line.branch;
+  const [sMx, rm, rd, rdEff] = matrix(ctx, b, true);
+  let p0 = pTier(sMx);
+  const tags = bianTags(ctx, line);
+  if (chong(ctx.month, b)) p0 = Math.max(P.P5_floor, P.P5_mul * p0);
+  else if (ctx.kong.has(b)) p0 = Math.max(P.P6_floor, P.P6_mul * p0);
+  const neg = [];
+  if (tags.has("回頭克")) neg.push(P.P7);
+  if (tags.has("化墓") || tags.has("化絕")) neg.push(P.P8);
+  if (tags.has("化空")) neg.push(P.P9);
+  if (tags.has("化破")) neg.push(P.P10);
+  if (tags.has("退神") || tags.has("回頭沖")) neg.push(P.P11);
+  let p = Math.min(p0, ...neg);
+  const el = EL[b];
+  if (ctx.day === MU[el] || ctx.month === MU[el]) {
+    const others = [];
+    if (ctx.day === MU[el]) others.push(ctx.month);
+    if (ctx.month === MU[el]) others.push(ctx.day);
+    if (!others.some(o => chong(MU[el], o))) p *= P.P_mu_mul;
+  }
+  const jueAxes = [];
+  if (ctx.day === JUE[el]) jueAxes.push(rdEff);
+  if (ctx.month === JUE[el]) jueAxes.push(rm);
+  if (jueAxes.length && jueAxes.every(a => a !== "生" && a !== "扶")) p *= P.P_jue_mul;
+  if ((tags.has("回頭生") || tags.has("進神")) && !neg.length && !chong(ctx.month, b) && !ctx.kong.has(b)) {
+    p = Math.min(P.g_cap, p * P.P12_mul);
+  }
+  return p;
+}
+
+function computeG(ctx, tgt, role) {
+  const items = [], srcs = {};
+  const dl = ctx.dong_line;
+  if (dl && dl.pos !== tgt.pos) srcs[dl.pos] = [ctx.P_dong, dl, "動"];
+  for (const j of ctx.an_lines) {
+    if (j.pos !== tgt.pos && !(dl && j.pos === dl.pos)) srcs[j.pos] = [ctx.P_an[j.pos], j, "暗"];
+  }
+  if (ctx.fu_line && tgt.pos !== ctx.fu_line.pos) srcs[ctx.fu_line.pos] = [ctx.P_fu, ctx.fu_line, "伏"];
+
+  function dfs(path) {
+    const last = srcs[path[path.length - 1]][1];
+    if (gen(last.branch, tgt.branch)) {
+      let g = Math.min(...path.map(p => srcs[p][0]));
+      if (role === "用" && last.lq === CHILD_THEME.yuan) g *= PARAMS.zisun_coef;
+      const rid = path.length === 1 ? (srcs[path[0]][2] === "動" ? "A-1" : "A-2") : "A-3";
+      items.push([g, rid]);
+    }
+    for (const qStr of Object.keys(srcs)) {
+      const q = Number(qStr);
+      if (!path.includes(q) && gen(last.branch, srcs[q][1].branch)) dfs([...path, q]);
+    }
+  }
+  for (const pStr of Object.keys(srcs)) dfs([Number(pStr)]);
+  if (dl && dl.pos === tgt.pos) {
+    const tg = bianTags(ctx, tgt);
+    const q = computeQ(ctx, tgt.bian);
+    if (tg.has("回頭生")) items.push([q, "A-4"]);
+    if (tg.has("進神")) items.push([q * (CTAB["C-7"][0] - 5) / 4.5, "A-5"]);
+  }
+  if (!items.length) return [0.0, []];
+  items.sort((a, b) => b[0] - a[0]);
+  const g = items[0][0] + (items.length > 1 ? PARAMS.g_second * items[1][0] : 0);
+  return [Math.min(g, PARAMS.g_cap), items];
+}
+
+function evaluate(ctx, line, role) {
+  const P = PARAMS, b = line.branch;
+  const isDong = Boolean(ctx.dong_line && ctx.dong_line.pos === line.pos);
+  const [g, gItems] = computeG(ctx, line, role);
+  const st = step2(ctx, b, role, g >= 0.5, isDong);
+  let S = st.S;
+  const tags = new Set(st.tags), pressed = new Set(st.pressed);
+  const tMx = tier(st.s_mx);
+  let dongFloor = null;
+
+  if (isDong) {
+    const tg = bianTags(ctx, line);
+    const q = computeQ(ctx, line.bian);
+    const group = [];
+    const add = (cid, condVal = null) => {
+      let [C, useq] = CTAB[cid];
+      if (condVal !== null) C = condVal;
+      const Cp = useq ? 5 + (C - 5) * q : C;
+      group.push([cid, Cp, Math.abs(Cp - 5)]);
+    };
+    if (tg.has("回頭克")) add("C-2");
+    if (tg.has("回頭合")) {
+      if (tMx === "旺") add("C-3", chong(ctx.day, line.bian) ? 8.5 : null);
+      else add("C-4");
+    }
+    if (tg.has("回頭沖")) add("C-5");
+    if (tg.has("化絕")) add("C-6");
+    if (tg.has("退神")) add("C-8");
+    if (tg.has("伏吟")) add("C-9");
+    if (tg.has("化空")) add("C-10");
+    if (tg.has("化長生")) add("C-11");
+    if (tg.has("化墓")) add("C-12");
+    if (group.length) {
+      group.sort((a, b) => b[2] - a[2]);
+      const main = group[0];
+      S += (main[1] - 5) * P.wC;
+      group.slice(1, 1 + P.sec_tag_max).forEach(sec => { S += sec[1] > 5 ? P.sec_tag : -P.sec_tag; });
+      if (group.some(x => x[0] === "C-2" || x[0] === "C-5")) tags.add("動而受制");
+    }
+    if (tg.has("回頭生")) tags.add("動化回頭生");
+    let floorTag = null;
+    if (P.dong_floor_enable && q > 0) {
+      if (role === "用" && P.dong_floor_cai_tags.some(t => tg.has(t))) {
+        floorTag = tg.has("回頭生") ? CHILD_THEME.floor_tags[0] : CHILD_THEME.floor_tags[1];
+      } else if ((role === "世" || role === "應") && P.dong_floor_shi_enable && tg.has("回頭生")) {
+        floorTag = CHILD_THEME.floor_tags[2];
+      }
+    }
+    if (floorTag) {
+      const mHit = chong(ctx.month, b) || st.rm === "克";
+      const dHit = chong(ctx.day, b) || st.rd === "克";
+      dongFloor = [P.dong_floor_0, P.dong_floor_1, P.dong_floor_2][(mHit ? 1 : 0) + (dHit ? 1 : 0)];
+      tags.add(floorTag);
+    }
+    if (tg.has("進神")) tags.add("動化進神");
+  } else {
+    const act = (srcB, srcLq, Pd, label) => {
+      const cands = [];
+      if (KE[EL[srcB]] === EL[b]) cands.push(["D-2", 3.0]);
+      if (EL[srcB] === EL[b]) cands.push(["D-7", 6.5]);
+      if (he(srcB, b)) cands.push(tMx === "旺" ? ["D-3", 6.5] : ["D-4", 4.0]);
+      if (chong(srcB, b)) cands.push(tMx === "旺" ? ["D-5", 7.0] : ["D-6", 3.0]);
+      let D = 5.0;
+      if (cands.length) { cands.sort((a, b) => Math.abs(b[1] - 5) - Math.abs(a[1] - 5)); D = cands[0][1]; }
+      if (role === "用" && label === "動") {
+        if (srcLq === CHILD_THEME.ji) { D -= 1.0; tags.add(CHILD_THEME.ji_tag); }
+        else if (srcLq === CHILD_THEME.chou) { D -= 0.5; }
+      }
+      S += (D - 5) * Pd * P.wM;
+      let x = 0.0;
+      if (SHENG[EL[b]] === EL[srcB]) { x = tMx === "旺" ? -1.0 : -1.5; if (role === "用") tags.add(CHILD_THEME.xie_tag); }
+      else if (KE[EL[b]] === EL[srcB]) { x = tMx === "旺" ? -0.5 : -1.0; }
+      else if (EL[b] === EL[srcB]) { x = 0.5; }
+      if (x) S += x * Pd;
+    };
+    if (ctx.dong_line) act(ctx.dong_line.branch, ctx.dong_line.lq, ctx.P_dong, "動");
+    if (ctx.fu_line && line.pos !== ctx.fu_line.pos) act(ctx.fu_line.branch, "用", ctx.P_fu, "伏");
+  }
+
+  if (g > 0) {
+    S = rescale(S, g);
+    if (gItems.some(i => i[1] === "A-3")) tags.add("相生成鏈");
+    if (pressed.size && S > P.press_cap) S = P.press_cap;
+    if (pressed.size) tags.add(g >= 0.5 ? "受壓得救" : "受壓待解");
+  } else if (pressed.size) {
+    tags.add("受壓待解");
+  }
+
+  if (role === "用") {
+    const dl = ctx.dong_line;
+    if (dl && dl.lq === CHILD_THEME.zhiji && !isDong) {
+      if (ctx.lines.some(l => l.lq === CHILD_THEME.ji && l.pos !== dl.pos)) S += P.K5;
+    }
+    if (S < P.shuai) {
+      for (const l of ctx.lines) {
+        if (l.lq === CHILD_THEME.yuan && l.pos !== line.pos) {
+          if (step2(ctx, l.branch, "用").S >= 7) { S += P.K6; break; }
+        }
+      }
+    }
+    if (pressed.size && S > P.press_cap) S = P.press_cap;
+  }
+
+  if (dongFloor !== null && S < dongFloor) S = dongFloor;
+  return { score: clamp(S), floor: dongFloor, tags, pressed };
+}
+
+function evaluateFushen(ctx, fuBranch, feiBranch) {
+  const P = PARAMS;
+  const st = step2(ctx, fuBranch, "用");
+  let S = st.S;
+  if (gen(feiBranch, fuBranch)) S += P.fushen_sheng;
+  else if (KE[EL[feiBranch]] === EL[fuBranch]) S += P.fushen_ke;
+  S = Math.min(S, P.fushen_cap);
+  const tags = new Set(st.tags); tags.add("伏神");
+  return { score: clamp(S), floor: null, tags, pressed: new Set(st.pressed) };
+}
+
+function familyRelation(ctx, yong) {
+  if (!yong || yong.pos == null) return [];
+  const shi = ctx.lines[ctx.shi - 1];
+  const sb = shi.branch, yb = yong.branch;
+  if (yong.pos === shi.pos) return ["子孫持世"];
+  if (he(sb, yb)) return ["親子六合"];
+  if (chong(sb, yb)) return ["親子六沖"];
+  if (SHENG[EL[yb]] === EL[sb]) return ["子孫生世"];
+  if (KE[EL[yb]] === EL[sb]) return ["子孫克世"];
+  if (SHENG[EL[sb]] === EL[yb]) return ["世生子孫"];
+  if (KE[EL[sb]] === EL[yb]) return ["世克子孫"];
+  return ["世子比和"];
+}
+
+function analyzeWithContext(bits, dong, monthBranch, dayPillarIdx, kongOverride = null) {
+  const info = HEX[bits.join(",")];
+  const pe = PALACE_EL[info.palace];
+  const lines = hexLines(bits, pe);
+  const bianBits = [...bits];
+  bianBits[dong - 1] ^= 1;
+  const bianLines = hexLines(bianBits, pe);
+  lines.forEach(l => { l.bian = l.pos === dong ? bianLines[l.pos - 1].branch : null; });
+
+  const [dayB, defaultKong] = dayPillarInfo(dayPillarIdx);
+  const kong = kongOverride || defaultKong;
+  const ctx = {
+    month: monthBranch, day: dayB, kong, lines, dong,
+    dong_line: lines[dong - 1], dong_b: lines[dong - 1].branch,
+    shi: info.shi, pe, info, fu_line: null, P_fu: 0, an_lines: [], P_an: {}
+  };
+  ctx.P_dong = powerDong(ctx, ctx.dong_line);
+  for (const l of lines) {
+    if (l.pos === dong) continue;
+    if (chong(dayB, l.branch) && !chong(monthBranch, l.branch)) {
+      const sMx = matrix(ctx, l.branch)[0];
+      if (sMx >= PARAMS.wang) {
+        ctx.an_lines.push(l);
+        ctx.P_an[l.pos] = pTier(sMx) * PARAMS.an_coef;
+        l.is_an = true;
+      }
+    }
+  }
+
+  const yingPos = (ctx.shi + 2) % 6 + 1;
+  const yingLine = lines[yingPos - 1];
+
+  const cais = lines.filter(l => l.lq === CHILD_THEME.yong);
+  let yong = null;
+  if (cais.length === 1) yong = cais[0];
+  else if (cais.length > 1) {
+    cais.sort((a, b) => {
+      const ka = [a.pos === dong ? 0 : 1, a.pos === ctx.shi ? 0 : 1, (a.branch === dayB || a.branch === monthBranch) ? 0 : 1, -matrix(ctx, a.branch)[0], a.pos];
+      const kb = [b.pos === dong ? 0 : 1, b.pos === ctx.shi ? 0 : 1, (b.branch === dayB || b.branch === monthBranch) ? 0 : 1, -matrix(ctx, b.branch)[0], b.pos];
+      for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+      return 0;
+    });
+    yong = cais[0];
+  }
+
+  const tags = new Set();
+  let Fres, fushenInfo = null;
+  if (yong) {
+    Fres = evaluate(ctx, yong, "用");
+    if (cais.length > 1) tags.add(CHILD_THEME.multi_tag);
+  } else {
+    const pure = hexLines([...TRI[info.palace], ...TRI[info.palace]], pe);
+    const posC = pure.find(l => l.lq === CHILD_THEME.yong).pos;
+    const fu = pure[posC - 1].branch;
+    const fei = lines[posC - 1].branch;
+    const outFu = chong(dayB, fei) || chong(dayB, fu) || (dong !== posC && chong(ctx.dong_b, fei)) || chong(ctx.dong_b, fu);
+    fushenInfo = { under_pos: posC, branch: fu, out: Boolean(outFu) };
+    if (outFu) {
+      const fuLine = { pos: 7, branch: fu, el: EL[fu], lq: CHILD_THEME.yong, bian: null, fushen: true };
+      ctx.fu_line = fuLine;
+      ctx.P_fu = pTier(matrix(ctx, fu)[0]);
+      Fres = evaluate(ctx, fuLine, "用");
+      Fres.tags.add("伏神"); Fres.tags.add("伏神出伏");
+      yong = { pos: 7, branch: fu, fushen: true, out: true };
+    } else {
+      Fres = evaluateFushen(ctx, fu, fei);
+      Fres.tags.add("未出伏");
+      yong = { pos: null, branch: fu, fushen: true, out: false };
+    }
+  }
+
+  const sameLine = (yong.pos === yingLine.pos);
+  const Wres = sameLine ? Fres : evaluate(ctx, yingLine, "應");
+  const F = Fres.score, W = Wres.score;
+  const yongForStruct = (yong.fushen && !yong.out) ? null : yong;
+  const relTags = familyRelation(ctx, yongForStruct);
+  relTags.forEach(t => tags.add(t));
+
+  let mod = 0.0;
+  if (!sameLine) mod = G_MOD[`${tier3(F)},${tier3(W)}`][1];
+  let E = clamp(F + mod);
+  if (Fres.floor !== null && PARAMS.dong_floor_apply_E && E < Fres.floor) E = Fres.floor;
+
+  Fres.tags.forEach(t => tags.add(t));
+  if (!sameLine && Wres.floor !== null && Wres.tags.has(CHILD_THEME.floor_tags[2])) {
+    tags.add(CHILD_THEME.floor_tags[2]);
+  }
+  if (Wres.pressed.has("月破")) tags.add(CHILD_THEME.axis2_break_tag);
+  if (Fres.pressed.has("旬空")) tags.add(CHILD_THEME.kong_tag);
+  if (ctx.an_lines.length) tags.add("暗動");
+  if (chong(monthBranch, ctx.dong_b)) tags.add("出月不破");
+
+  return {
+    hexName: hexName(bits),
+    bianName: hexName(bianBits),
+    palace: info.palace,
+    kind: info.kind,
+    shi: ctx.shi,
+    ying: yingPos,
+    dong,
+    month: monthBranch,
+    day: dayB,
+    dayStr: dayPillarStr(dayPillarIdx),
+    kong: Array.from(kong),
+    lines,
+    yongBranch: yong.branch,
+    yongEl: EL[yong.branch],
+    yongPos: yong.pos,
+    yingBranch: yingLine.branch,
+    yingEl: yingLine.el,
+    fushenInfo,
+    E: Number(E.toFixed(2)),
+    W: Number(W.toFixed(2)),
+    levelE: levelOf(E),
+    levelW: levelOf(W),
+    tags: Array.from(tags),
+    relTags
+  };
+}
+
+function analyzeChild(g1, g2, g3, monthBranch, dayPillarIdx) {
+  const lower = NUM2TRI[g1 % 8];
+  const upper = NUM2TRI[g2 % 8];
+  let dong = (g1 + g2 + g3) % 6;
+  if (dong === 0) dong = 6;
+  const bits = [...TRI[lower], ...TRI[upper]];
+  const res = analyzeWithContext(bits, dong, monthBranch, dayPillarIdx);
+  res._bits = bits;
+  res._dong = dong;
+  res._baseDayIdx = dayPillarIdx;
+  res._baseKong = new Set(res.kong);
+  return res;
+}
+
+// ================= 3. 趨勢曲線計算與繪製 =================
+function buildDailySeries(res, baseDate, daysCount) {
+  const points = [];
+  for (let i = 0; i <= daysCount; i++) {
+    const dt = new Date(baseDate.getTime() + i * 86400000);
+    const mb = getMonthBranch(dt);
+    const dpIdx = res._baseDayIdx + i;
+    const stepRes = analyzeWithContext(res._bits, res._dong, mb, dpIdx, res._baseKong);
+    const yb = res.yongBranch;
+    const isChongYong = chong(stepRes.day, yb);
+    const isKeYong = KE[EL[stepRes.day]] === res.yongEl;
+    const isHeYong = he(stepRes.day, yb);
+    const isShengYong = SHENG[EL[stepRes.day]] === res.yongEl;
+    const alerts = [];
+    if (isChongYong) alerts.push(`日支「${stepRes.day}」沖用神(${yb})`);
+    if (isKeYong) alerts.push(`日支「${stepRes.day}${EL[stepRes.day]}」剋用神(${yb}${res.yongEl})`);
+    if (isHeYong) alerts.push(`日支「${stepRes.day}」合用神(${yb})`);
+    if (isShengYong) alerts.push(`日支「${stepRes.day}${EL[stepRes.day]}」生用神(${yb}${res.yongEl})`);
+
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    points.push({
+      label: i === 0 ? `當日(${stepRes.day})` : `${mm}/${dd}(${stepRes.day})`,
+      e: stepRes.E,
+      w: stepRes.W,
+      alerts,
+      hasConflict: isChongYong || isKeYong
+    });
+  }
+  return points;
+}
+
+function buildMonthlySeries(res, baseDate, daysCount) {
+  const monthsSpan = Math.max(1, Math.round(daysCount / 30));
+  const points = [];
+  for (let m = 0; m <= monthsSpan; m++) {
+    const dt = new Date(baseDate.getTime() + m * 30 * 86400000);
+    const mb = getMonthBranch(dt);
+    const stepRes = analyzeWithContext(res._bits, res._dong, mb, res._baseDayIdx, res._baseKong);
+    const yb = res.yongBranch;
+    const isChongYong = chong(mb, yb);
+    const isKeYong = KE[EL[mb]] === res.yongEl;
+    const isHeYong = he(mb, yb);
+    const isShengYong = SHENG[EL[mb]] === res.yongEl;
+    const alerts = [];
+    if (isChongYong) alerts.push(`月支「${mb}」沖用神(${yb})`);
+    if (isKeYong) alerts.push(`月支「${mb}${EL[mb]}」剋用神(${yb}${res.yongEl})`);
+    if (isHeYong) alerts.push(`月支「${mb}」合用神(${yb})`);
+    if (isShengYong) alerts.push(`月支「${mb}${EL[mb]}」生用神(${yb}${res.yongEl})`);
+
+    points.push({
+      label: m === 0 ? `起卦月(${mb}月)` : `+${m}月(${mb}月)`,
+      e: stepRes.E,
+      w: stepRes.W,
+      alerts,
+      hasConflict: isChongYong || isKeYong
+    });
+  }
+  return points;
+}
+
+function renderTrend(res, baseDate, horizonDays) {
+  const card = document.getElementById("trendCard");
+  const eventsBox = document.getElementById("trendEvents");
+  eventsBox.innerHTML = "";
+
+  if (horizonDays === 0) {
+    card.classList.add("hidden");
+    return;
+  }
+  card.classList.remove("hidden");
+
+  const isDaily = horizonDays <= 7;
+  const points = isDaily
+    ? buildDailySeries(res, baseDate, horizonDays)
+    : buildMonthlySeries(res, baseDate, horizonDays);
+
+  document.getElementById("chartTitle").innerText = isDaily
+    ? `未來 ${horizonDays} 天逐日干支趨勢（日支互動）`
+    : `未來 ${horizonDays} 天月令趨勢（僅以月支與卦爻互動）`;
+  document.getElementById("chartModeDesc").innerText = isDaily
+    ? `主盤總分 E:${res.E.toFixed(1)} / W:${res.W.toFixed(1)}（曲線看逐日起伏）`
+    : `主盤總分 E:${res.E.toFixed(1)} / W:${res.W.toFixed(1)}（不看日支，看月支變化）`;
+
+  const canvas = document.getElementById("trendCanvas");
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 560;
+  const cssH = 195;
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 32, padR = 16, padT = 18, padB = 34;
+  const plotW = cssW - padL - padR;
+  const plotH = cssH - padT - padB;
+  const minS = 1, maxS = 10;
+
+  ctx.strokeStyle = "#ece8de";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#888888";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "right";
+  [1, 4, 7, 10].forEach(val => {
+    const y = padT + plotH * (1 - (val - minS) / (maxS - minS));
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.fillText(String(val), padL - 6, y + 3);
+  });
+
+  const getX = idx => points.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (points.length - 1);
+  const getY = val => padT + plotH * (1 - (Math.max(minS, Math.min(maxS, val)) - minS) / (maxS - minS));
+
+  ctx.beginPath();
+  ctx.strokeStyle = "#8fa399";
+  ctx.lineWidth = 1.8;
+  points.forEach((p, idx) => {
+    const x = getX(idx), y = getY(p.w);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = "#344e41";
+  ctx.lineWidth = 2.5;
+  points.forEach((p, idx) => {
+    const x = getX(idx), y = getY(p.e);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  points.forEach((p, idx) => {
+    const x = getX(idx), ye = getY(p.e);
+    ctx.beginPath();
+    ctx.arc(x, ye, p.hasConflict ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = p.hasConflict ? "#a34338" : "#344e41";
+    ctx.fill();
+
+    if (p.hasConflict) {
+      ctx.beginPath();
+      ctx.strokeStyle = "#a34338";
+      ctx.lineWidth = 1.5;
+      ctx.arc(x, ye, 7.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const step = points.length > 8 ? 2 : 1;
+    if (idx % step === 0 || idx === points.length - 1) {
+      ctx.fillStyle = p.hasConflict ? "#a34338" : "#666666";
+      ctx.font = p.hasConflict ? "bold 10px sans-serif" : "10px sans-serif";
+      ctx.fillText(p.label, x, cssH - 10);
+    }
+  });
+
+  const notable = points.filter(p => p.alerts.length > 0);
+  if (notable.length === 0) {
+    const div = document.createElement("div");
+    div.className = "event-item";
+    div.innerText = "此區間內無明顯沖剋用神節點，整體起伏較平穩。";
+    eventsBox.appendChild(div);
+  } else {
+    notable.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "event-item" + (p.hasConflict ? " alert" : "");
+      div.innerText = `${p.label}：${p.alerts.join("、")}（趨勢參考 E:${p.e.toFixed(1)} / W:${p.w.toFixed(1)}）`;
+      eventsBox.appendChild(div);
+    });
+  }
+}
+
+// ================= 4. UI 互動控制 =================
+let currentHorizon = 0;
+
+window.onload = () => {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+  document.getElementById("castDate").value = `${yyyy}-${mm}-${dd}`;
+};
+
+function selectHorizon(days, el) {
+  currentHorizon = days;
+  document.querySelectorAll("#horizonSelector .horizon-pill").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  const g1 = document.getElementById("g1").value.trim();
+  const g2 = document.getElementById("g2").value.trim();
+  const g3 = document.getElementById("g3").value.trim();
+  if (g1 !== "" && g2 !== "" && g3 !== "") {
+    runCast();
+  }
+}
+
+function randomCast() {
+  document.getElementById("g1").value = Math.floor(Math.random() * 899) + 100;
+  document.getElementById("g2").value = Math.floor(Math.random() * 899) + 100;
+  document.getElementById("g3").value = Math.floor(Math.random() * 899) + 100;
+  runCast();
+}
+
+function runCast() {
+  const dateVal = document.getElementById("castDate").value;
+  if (!dateVal) {
+    alert("請先選擇起卦日期！");
+    document.getElementById("castDate").focus();
+    return;
+  }
+  const g1 = parseInt(document.getElementById("g1").value, 10);
+  const g2 = parseInt(document.getElementById("g2").value, 10);
+  const g3 = parseInt(document.getElementById("g3").value, 10);
+  if (isNaN(g1) || isNaN(g2) || isNaN(g3)) {
+    alert("請先選好日期與觀察區間，再完整輸入三組卜卦數字！");
+    return;
+  }
+  const baseDate = new Date(dateVal + "T12:00:00");
+  const mb = getMonthBranch(baseDate);
+  const dpIdx = getDayPillarIdx(baseDate);
+
+  const res = analyzeChild(g1, g2, g3, mb, dpIdx);
+  document.getElementById("resultArea").classList.remove("hidden");
+  document.getElementById("hexTitle").innerText = `本卦：${res.hexName} (${res.palace}宮${res.kind}) → 變卦：${res.bianName}`;
+  document.getElementById("ganzhiInfo").innerText = `月建：${res.month}月 | 日柱：${res.dayStr} (空:${res.kong.join("")})`;
+  document.getElementById("scoreE").innerText = res.E.toFixed(1);
+  document.getElementById("levelE").innerText = res.levelE;
+  document.getElementById("scoreW").innerText = res.W.toFixed(1);
+  document.getElementById("levelW").innerText = res.levelW;
+
+  const tagBox = document.getElementById("tagList");
+  tagBox.innerHTML = "";
+  res.tags.forEach(t => {
+    const span = document.createElement("span");
+    span.className = "tag" + (res.relTags.includes(t) ? " rel" : "");
+    span.innerText = t;
+    tagBox.appendChild(span);
+  });
+
+  renderTrend(res, baseDate, currentHorizon);
+
+  const posNames = ["初爻","二爻","三爻","四爻","五爻","上爻"];
+  const tbody = document.getElementById("hexBody");
+  tbody.innerHTML = "";
+  [...res.lines].reverse().forEach(l => {
+    const tr = document.createElement("tr");
+    const sy = l.pos === res.shi ? "世" : (l.pos === res.ying ? "應" : "");
+    const dongTxt = l.pos === res.dong ? `動化${l.bian}` : (l.is_an ? "暗動" : "靜");
+    const marks = [];
+    if (l.pos === res.yongPos) marks.push('<span class="mark-yong">用神(子孫)</span>');
+    if (l.pos === res.ying) marks.push('<span class="mark-ying">應爻(外境)</span>');
+    if (res.fushenInfo && res.fushenInfo.under_pos === l.pos) {
+      marks.push(`<span class="mark-yong">伏神:${res.fushenInfo.branch}${res.fushenInfo.out ? "(出伏)" : ""}</span>`);
+    }
+    tr.innerHTML = `<td>${posNames[l.pos-1]}</td><td>${sy}</td><td>${l.lq}</td><td>${l.branch}${l.el}</td><td>${dongTxt}</td><td>${marks.join(" ") || "—"}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

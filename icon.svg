@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#344e41"/>
+  <rect x="32" y="32" width="448" height="448" rx="88" fill="none" stroke="#dfdbd0" stroke-width="8" opacity="0.4"/>
+  <text x="256" y="235" font-family="sans-serif" font-size="140" font-weight="bold" fill="#f5f3ee" text-anchor="middle">子孫</text>
+  <text x="256" y="365" font-family="sans-serif" font-size="72" font-weight="bold" fill="#e9c46a" text-anchor="middle">六爻斷卦</text>
+</svg>
